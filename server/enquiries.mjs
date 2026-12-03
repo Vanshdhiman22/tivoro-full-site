@@ -15,10 +15,10 @@ export async function respond(action){
   return json({error:'We could not complete that request. Please try again.'},503);
  }
 }
-function database(env){if(!env.DB)throw new RequestError(503,'The enquiry service is temporarily unavailable. Please email Tivoro directly.');return env.DB;}
+export function database(env){if(!env.DB)throw new RequestError(503,'The form service is temporarily unavailable. Please email Tivoro directly.');return env.DB;}
 function secret(env){if(!env.ENQUIRY_TOKEN_SECRET)throw new RequestError(503,'The secure form is temporarily unavailable. Please email Tivoro directly.');return env.ENQUIRY_TOKEN_SECRET;}
 function cookieName(request){return new URL(request.url).protocol==='https:'?'__Host-tivoro-form':'tivoro-local-form';}
-function sameOrigin(request,env,required=true){
+export function sameOrigin(request,env,required=true){
  const expected=env.PUBLIC_SITE_ORIGIN||new URL(request.url).origin;
  const origin=request.headers.get('origin');
  if(request.headers.get('sec-fetch-site')==='cross-site'||(required&&!origin)||(origin&&origin!==expected))throw new RequestError(403,'Please send the form from the Tivoro website.');
@@ -34,7 +34,7 @@ export async function formSession(request,env){
  const secure=new URL(request.url).protocol==='https:'?'; Secure':'';
  return json({token},200,{'Set-Cookie':`${cookieName(request)}=${nonce}; Path=/; HttpOnly; SameSite=Strict; Max-Age=3600${secure}`});
 }
-async function verifyToken(request,env,token){
+export async function verifyToken(request,env,token){
  const name=cookieName(request);
  const nonce=(request.headers.get('cookie')||'').split(';').map(v=>v.trim()).find(v=>v.startsWith(name+'='))?.slice(name.length+1);
  const parts=typeof token==='string'?token.split('.'):[];
@@ -45,7 +45,7 @@ async function verifyToken(request,env,token){
  if(!valid)throw new RequestError(403,'Your form session expired. Please try again.');
  return nonce;
 }
-async function readBody(request){
+export async function readBody(request){
  if(!request.headers.get('content-type')?.toLowerCase().startsWith('application/json'))throw new RequestError(415,'Please use the project form to send this enquiry.');
  if(Number(request.headers.get('content-length'))>16000)throw new RequestError(413,'That request is too large. Please shorten your project details.');
  const reader=request.body?.getReader();let size=0;const chunks=[];
@@ -69,12 +69,12 @@ export function validateEnquiry(data){
  return enquiry;
 }
 function reference(id){return 'TIV-'+id.slice(0,8).toUpperCase();}
-async function rateLimit(request,env,nonce){
+export async function rateLimit(request,env,nonce){
  const db=database(env),window=Math.floor(Date.now()/900000);
  const source=request.headers.get('cf-connecting-ip')||'session:'+nonce;
  const identifier=await digest('rate|'+source+'|'+window,env);
  const row=await db.prepare('INSERT INTO enquiry_limits (key, attempts, expires_at) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET attempts = attempts + 1 RETURNING attempts').bind(identifier,Date.now()+1800000).first();
- if(row.attempts>5)throw new RequestError(429,'Too many enquiries were sent recently. Please wait a little or email Tivoro directly.',{}, {'Retry-After':'900'});
+ if(row.attempts>5)throw new RequestError(429,'Too many forms were sent recently. Please wait a little and try again.',{}, {'Retry-After':'900'});
  await db.prepare('DELETE FROM enquiry_limits WHERE key IN (SELECT key FROM enquiry_limits WHERE expires_at < ? LIMIT 100)').bind(Date.now()).run();
 }
 export async function submitEnquiry(request,env){

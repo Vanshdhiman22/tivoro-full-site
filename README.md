@@ -31,6 +31,6 @@ npm run build
 
 ## Enquiries
 
-The contact form stores enquiries in D1 and displays a reference. `/inbox` supports owner-only search, pagination and enquiry status updates. Automatic email alerts remain disabled until an email provider is configured. See [ENQUIRY-SYSTEM.md](ENQUIRY-SYSTEM.md) for configuration, security controls and migration notes.
+The contact form stores enquiries in D1 and displays a reference. `/inbox` supports owner-only search, pagination and enquiry status updates. The career page accepts product internship applications, stores them in D1, and makes them available at `/inbox/internships` to the configured owner. Apply the new Drizzle migrations through the Sites deployment workflow before publishing the application form. See [ENQUIRY-SYSTEM.md](ENQUIRY-SYSTEM.md) for configuration, security controls and migration notes.
 
 `dist/` and `public/` are generated. `design-references/`, `packages/` and the ThreeUI reference notes retain earlier animation experiments; the marketing site is built from `frontend/` and `src/`.

@@ -25,7 +25,7 @@ for(const page of [...config.pages,'404']){
   if(!(await stat(path.join(root,'frontend',assetRef)).catch(()=>null)))throw new Error(`Missing ${ref} on ${page}`);
  }
 }
-console.log('Built one shared script; validated nine pages plus 404 and local asset references.');
+console.log(`Built one shared script; validated ${config.pages.length} pages plus 404 and local asset references.`);
 
 await mkdir("public",{recursive:true});
 // HTML is served by the Worker so public/index.html cannot bypass the page route.

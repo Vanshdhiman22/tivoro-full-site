@@ -1,1 +1,126 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=/"><meta name="robots" content="noindex"><link rel="canonical" href="https://tivoro-studio-preview.mossy-petal-9415.chatgpt.site/"><title>Tivoro</title></head><body><p><a href="/">Continue to Tivoro</a></p></body></html>
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"/>
+  <script data-tivoro-transition-boot="">// Runs in the head before layout, so a new page cannot restore the old offset.
+(() => {
+  const normalize = path => path.replace(/\/index\.html$/, '/').replace(/\.html$/, '').replace(/\/$/, '') || '/';
+  let fresh = false;
+  try {
+    const record = JSON.parse(sessionStorage.getItem('tivoro-page-transition') || 'null');
+    sessionStorage.removeItem('tivoro-page-transition');
+    fresh = !!record && Date.now() - record.at < 12000 && normalize(location.pathname) === record.path;
+  } catch {}
+  const type = performance.getEntriesByType('navigation')[0]?.type;
+  // Keep intentional anchor links and the browser's Back/Forward position.
+  if (location.hash || type === 'back_forward' || (!fresh && type !== 'navigate')) return;
+  const previous = history.scrollRestoration;
+  history.scrollRestoration = 'manual';
+  document.documentElement.dataset.navigationStart = 'top';
+  let interacted = false;
+  const stopReset = () => { interacted = true; };
+  for (const name of ['wheel', 'touchstart', 'keydown']) addEventListener(name, stopReset, {once:true, passive:true});
+  const reset = () => {
+    if (!interacted) scrollTo({left:0, top:0, behavior:'instant'});
+  };
+  reset();
+  document.addEventListener('DOMContentLoaded', reset, {once:true});
+  addEventListener('pageshow', event => {
+    if (!event.persisted) reset();
+    requestAnimationFrame(() => { history.scrollRestoration = previous || 'auto'; });
+  });
+})();
+</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="theme-color" content="#263d32"/>
+  <meta name="description" content="Join Tivoro as a product development intern. Build real digital products with mentorship from experienced industry practitioners. Remote and on-site options."/>
+  <meta name="robots" content="noindex, follow"/>
+  <title>Product Development Internship | Tivoro</title>
+  <meta property="og:title" content="Product Development Internship | Tivoro"/>
+  <meta property="og:description" content="Work on real products, learn with industry mentors, and choose remote or on-site participation."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content="https://tivoro-studio-preview.mossy-petal-9415.chatgpt.site/career"/>
+  <meta property="og:image" content="https://tivoro-studio-preview.mossy-petal-9415.chatgpt.site/assets/tivoro-social-current.jpg"/>
+  <link rel="canonical" href="https://tivoro-studio-preview.mossy-petal-9415.chatgpt.site/career"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet"/>
+  <link href="editorial.css?v=25" rel="stylesheet"/>
+  <link href="assets/page-motion.css?v=25" rel="stylesheet"/>
+  <link href="assets/refinement.css?v=25" rel="stylesheet"/>
+  <link href="career.css?v=1" rel="stylesheet"/>
+  <link href="assets/tivoro-favicon-studio.svg" rel="icon" type="image/svg+xml"/>
+  <script defer src="assets/site.min.js?v=25"></script>
+</head>
+<body data-page="career" id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header"><div class="wrap">
+    <a class="wordmark brand-lockup" href="home.html" aria-label="Tivoro home"><span class="brand-wordmark-art" aria-hidden="true"></span></a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="home.html">Home</a><a href="about.html">About us</a><a href="work.html">Work</a><a href="career.html" aria-current="page">Careers</a>
+      <details class="services-menu"><summary>Services <span aria-hidden="true">⌄</span></summary><nav class="menu-panel" aria-label="Service navigation"><a href="website-design-development.html">Website design &amp; development</a><a href="product-design-development.html">Product design &amp; development</a><a href="tools-analytics.html">Tools &amp; analytics</a></nav></details>
+    </nav>
+    <a class="nav-contact" href="contact.html">Let's talk<span aria-hidden="true">↗</span></a>
+    <details class="mobile-menu"><summary>Menu +</summary><nav class="menu-panel" aria-label="Mobile navigation"><a href="home.html">Home</a><a href="about.html">About us</a><a href="work.html">Our work</a><a href="career.html" aria-current="page">Careers</a><a href="website-design-development.html">Website design &amp; development</a><a href="product-design-development.html">Product design &amp; development</a><a href="tools-analytics.html">Tools &amp; analytics</a><a href="contact.html">Contact</a></nav></details>
+  </div></header>
+  <main id="main">
+    <section class="career-hero" aria-labelledby="career-title">
+      <img class="career-hero-image" src="assets/kidsverse.jpg" alt="" width="1280" height="800" fetchpriority="high"/>
+      <div class="wrap career-hero-inner">
+        <span class="eyebrow">Tivoro Internship · Open application</span>
+        <h1 id="career-title">Build the<br/><em>next product.</em></h1>
+        <p>Join a hands-on product development internship where ideas move into prototypes, working features and real user experiences, with guidance from industry experts.</p>
+        <div class="career-hero-actions"><a class="career-button career-button-light" href="#apply">Apply for the internship</a><a class="career-quiet-link" href="#role">Explore the role <span aria-hidden="true">↓</span></a></div>
+        <div class="career-hero-facts" aria-label="Internship highlights"><span>Product development</span><span>Industry mentorship</span><span>Remote or on-site</span></div>
+      </div>
+      <div class="career-hero-caption">Real projects. Real people. Visible outcomes.</div>
+    </section>
+    <section class="career-intro section" id="role" aria-labelledby="career-belief">
+      <div class="wrap career-split">
+        <div><span class="eyebrow">The opportunity</span><h2 id="career-belief">Learn by<br/><em>shipping.</em></h2></div>
+        <div class="career-intro-copy"><p class="career-lead">A practical internship for curious builders.</p><p>You’ll work alongside the Tivoro team on product discovery, interface decisions, prototypes and implementation. You’ll see how a real product moves from a user need to a tested, usable release.</p><p>Industry practitioners will mentor you through the work, review your decisions and help you build a portfolio of real contributions. Bring curiosity and a willingness to learn; you do not need to arrive knowing everything.</p></div>
+      </div>
+    </section>
+    <section class="career-contribute section" id="contribute" aria-labelledby="contribute-title">
+      <div class="wrap">
+        <div class="career-section-head"><div><span class="eyebrow">What you’ll work on</span><h2 id="contribute-title">From question<br/>to <em>product.</em></h2></div><p>Choose a focus to preview the kind of work you could take on during the internship.</p></div>
+        <div class="career-focus" role="radiogroup" aria-label="Choose an internship focus">
+          <button type="button" role="radio" class="career-focus-card is-active" data-focus="product-development" aria-checked="true" tabindex="0"><span>01 / BUILD</span><strong>Product development</strong><small>Turn a real user need into a working digital feature.</small></button>
+          <button type="button" role="radio" class="career-focus-card" data-focus="product-design" aria-checked="false" tabindex="-1"><span>02 / DESIGN</span><strong>Product design</strong><small>Shape journeys, interfaces and prototypes people can use.</small></button>
+          <button type="button" role="radio" class="career-focus-card" data-focus="ai-tools" aria-checked="false" tabindex="-1"><span>03 / EXPLORE</span><strong>AI &amp; useful tools</strong><small>Prototype practical automation and AI-enabled experiences.</small></button>
+        </div>
+        <div class="career-focus-preview" aria-live="polite"><span class="career-preview-dot" aria-hidden="true"></span><div><span class="eyebrow">A possible first project</span><p id="focus-preview">Build a clear, responsive product flow from first sketch to tested feature.</p></div><span class="career-preview-step">01 <i></i> 02 <i></i> 03</span></div>
+        <div class="career-paths">
+          <details open><summary><span class="career-path-number">01</span><span class="career-path-name">What you’ll do</span><span class="career-path-action" aria-hidden="true"></span></summary><div class="career-path-body"><p>Help understand user problems, shape product ideas, build and refine interfaces, test features, and contribute to product releases with the team.</p><span>Work on practical product development from discovery through delivery.</span></div></details>
+          <details><summary><span class="career-path-number">02</span><span class="career-path-name">How mentorship works</span><span class="career-path-action" aria-hidden="true"></span></summary><div class="career-path-body"><p>Learn through working sessions and thoughtful feedback from industry experts. Discuss your decisions, review progress and get direction on the next skill to build.</p><span>Guidance is part of the project work, not an afterthought.</span></div></details>
+          <details><summary><span class="career-path-number">03</span><span class="career-path-name">Who should apply</span><span class="career-path-action" aria-hidden="true"></span></summary><div class="career-path-body"><p>Students and early-career makers interested in digital products, design, software or AI. Share a class project, prototype, GitHub link or a short explanation of an idea.</p><span>We value initiative, clear communication and learning by doing.</span></div></details>
+          <details><summary><span class="career-path-number">04</span><span class="career-path-name">Where you’ll work</span><span class="career-path-action" aria-hidden="true"></span></summary><div class="career-path-body"><p>Choose remote, on-site, or either option in your application. We’ll discuss the practical setup and expectations when we review your fit.</p><span>Work mode preference is part of your application.</span></div></details>
+        </div>
+      </div>
+    </section>
+    <section class="career-proof section" aria-labelledby="proof-title"><div class="wrap career-split"><div><span class="eyebrow">The experience</span><h2 id="proof-title">Learn.<br/><em>Make. Improve.</em></h2><p class="career-proof-intro">A guided path through real product work, with clear milestones along the way.</p></div><div class="career-proof-steps"><div><span>01</span><p>Understand a user need and define the problem worth solving.</p></div><div><span>02</span><p>Explore ideas, build a prototype and get mentor feedback.</p></div><div><span>03</span><p>Contribute to a working product and share what you learned.</p></div></div></div></section>
+    <section class="career-apply" id="apply" aria-labelledby="apply-title"><div class="wrap"><div class="career-apply-heading"><div><span class="eyebrow">Apply to Tivoro</span><h2 id="apply-title">Let’s build<br/><em>something real.</em></h2></div><p>Tell us what interests you, how you’d like to work, and where we can see something you’ve made. We’ll review your application and contact you by email.</p></div>
+      <form class="career-form" id="internship-form" novalidate>
+        <input type="hidden" name="focus" value="product-development"/>
+        <input type="text" name="website" class="career-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true"/>
+        <div class="career-form-grid">
+          <label>Your name<input name="name" autocomplete="name" required minlength="2" maxlength="100" placeholder="Full name"/></label>
+          <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"/></label>
+          <label>Phone / WhatsApp<input name="phone" type="tel" autocomplete="tel" required maxlength="30" placeholder="Include country code"/></label>
+          <label>College or institution<input name="college" autocomplete="organization" required maxlength="160" placeholder="Your college or institution"/></label>
+          <label>Course and current year<input name="education" required maxlength="100" placeholder="e.g. B.Tech, 2nd year"/></label>
+          <fieldset class="career-mode-field"><legend>Preferred work mode</legend><div class="career-mode-options"><label><input type="radio" name="workMode" value="remote" required/><span>Remote</span></label><label><input type="radio" name="workMode" value="onsite"/><span>On-site</span></label><label><input type="radio" name="workMode" value="either"/><span>Either works</span></label></div></fieldset>
+          <label class="career-form-wide">Portfolio, GitHub or project link <span class="career-optional">Optional</span><input name="portfolio" type="url" maxlength="500" placeholder="https://"/></label>
+          <label class="career-form-wide">What would you like to build or learn?<textarea name="note" rows="4" required minlength="20" maxlength="2000" placeholder="Tell us about an idea, project, or product problem that interests you." aria-describedby="note-count"></textarea><span class="career-count" id="note-count">0 / 2,000</span></label>
+        </div>
+        <label class="career-consent"><input type="checkbox" name="consent" required/><span>I agree that Tivoro may use these details to review this internship application and contact me about it.</span></label>
+        <div class="career-form-footer"><button class="career-button career-button-light" type="submit">Send application <span aria-hidden="true">↗</span></button><p id="application-status" role="status" aria-live="polite">Your application will be stored securely for the Tivoro team to review.</p></div>
+      </form>
+    </div></section>
+  </main>
+  <footer class="site-footer" id="site-footer"><div class="wrap">
+    <div class="footer-baseline"><a class="footer-wordmark" href="home.html" aria-label="Tivoro home"><span class="brand-wordmark-art" aria-hidden="true"></span></a><p class="footer-note">Websites. Products. Useful tools.<br/>Where Ideas Become Reality.</p></div>
+    <div class="footer-contact" aria-label="Contact details"><div><span class="footer-contact-label">Find us</span><address>Tivoro, Rehan (near Kidsverse School)<br/>Tehsil Fatehpur, District Kangra<br/>Himachal Pradesh 176022</address></div><div><span class="footer-contact-label">Get in touch</span><a href="mailto:tivorosupport@gmail.com">tivorosupport@gmail.com</a><a class="footer-whatsapp" href="https://wa.me/918826758881" target="_blank" rel="noopener noreferrer">WhatsApp: +91 88267 58881</a></div></div>
+    <div class="footer-meta"><span>&copy; 2026 Tivoro</span><nav aria-label="Footer navigation"><a href="home.html">Home</a><a href="work.html">Work</a><a href="about.html">About us</a><a href="career.html" aria-current="page">Careers</a><a href="contact.html">Let's talk</a></nav><div class="legal"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div></div>
+  </div></footer>
+</body>
+</html>

@@ -31,7 +31,7 @@ export default function Inbox({displayName}:{displayName:string}){
  }
  const total=data?Object.values(data.counts).reduce((sum,n)=>sum+n,0):null;
  return <main className="inbox-app">
-  <header className="inbox-top"><a href="/" aria-label="Tivoro home"><img src="/assets/tivoro-wordmark-vector.svg" width="140" height="35" alt="Tivoro"/></a><div><span>Private enquiry inbox</span><a href="/signout-with-chatgpt?return_to=%2Finbox" target="_top">Sign out ↗</a></div></header>
+  <header className="inbox-top"><a href="/" aria-label="Tivoro home"><img src="/assets/tivoro-wordmark-vector.svg" width="140" height="35" alt="Tivoro"/></a><div><span>Private enquiry inbox</span><a href="/inbox/internships">Internship applications</a><a href="/signout-with-chatgpt?return_to=%2Finbox" target="_top">Sign out ↗</a></div></header>
   <section className="inbox-intro"><div><span className="inbox-eyebrow">THE NEXT CONVERSATION</span><h1>Project <em>enquiries.</em></h1></div><p>Welcome, {displayName}. Review project enquiries and keep track of the next step.</p></section>
   <section className="inbox-stats" aria-label="Enquiry totals"><div><strong>{total??'—'}</strong><span>All enquiries</span></div><div><strong>{data?.counts.new??(data?0:'—')}</strong><span>New conversations</span></div><div><strong>{data?.counts.contacted??(data?0:'—')}</strong><span>Contacted</span></div></section>
   {data&&!data.emailAlertsConfigured&&<aside className="inbox-notification"><strong>Email alerts are not active yet.</strong> Enquiries are safely stored here. An email provider is needed to send automatic alerts to tivorosupport@gmail.com.</aside>}

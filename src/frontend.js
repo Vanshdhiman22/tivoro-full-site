@@ -8,6 +8,69 @@ const form=document.querySelector('#project-form');
 function track(action,context='') {
   document.dispatchEvent(new CustomEvent('tivoro:interaction',{detail:{action,context}}));
 }
+const internshipForm=document.querySelector('#internship-form');
+if(internshipForm){
+  const status=document.querySelector('#application-status');
+  const submit=internshipForm.querySelector('button[type="submit"]');
+  const focusField=internshipForm.elements.namedItem('focus');
+  const note=internshipForm.elements.namedItem('note');
+  const noteCount=document.querySelector('#note-count');
+  const focusCopy={
+    'product-development':'Build a clear, responsive product flow from first sketch to tested feature.',
+    'product-design':'Map a user journey, prototype the key screens and refine them with mentor feedback.',
+    'ai-tools':'Explore a useful AI workflow, prototype it safely and test where it helps real users.'
+  };
+  let token='',submissionId=crypto.randomUUID(),busy=false;
+  const updateCount=()=>{noteCount.textContent=note.value.length.toLocaleString('en-IN')+' / 2,000';};
+  document.querySelectorAll('.career-focus-card').forEach(card=>card.addEventListener('click',()=>{
+    document.querySelectorAll('.career-focus-card').forEach(item=>{item.classList.toggle('is-active',item===card);item.setAttribute('aria-checked',String(item===card));item.tabIndex=item===card?0:-1;});
+    focusField.value=card.dataset.focus;
+    document.querySelector('#focus-preview').textContent=focusCopy[focusField.value];
+    track('internship_focus_selected',focusField.value);
+  }));
+  document.querySelector('.career-focus').addEventListener('keydown',event=>{
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
+    const cards=[...document.querySelectorAll('.career-focus-card')],current=cards.indexOf(document.activeElement);if(current<0)return;
+    event.preventDefault();const next=cards[(current+(event.key==='ArrowLeft'||event.key==='ArrowUp'?-1:1)+cards.length)%cards.length];next.focus();next.click();
+  });
+  note.addEventListener('input',updateCount);updateCount();
+  internshipForm.addEventListener('input',()=>{
+    internshipForm.querySelectorAll('.field-error').forEach(error=>error.remove());
+    internshipForm.querySelectorAll('[aria-invalid="true"]').forEach(field=>field.removeAttribute('aria-invalid'));
+  });
+  internshipForm.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(busy||!internshipForm.reportValidity())return;
+    busy=true;submit.disabled=true;submit.innerHTML='Sending application…';internshipForm.setAttribute('aria-busy','true');status.textContent='Securely saving your application…';
+    try{
+      if(!token){
+        const session=await fetch('/api/enquiries/session',{credentials:'same-origin',cache:'no-store'});
+        const sessionData=await session.json();if(!session.ok)throw new Error(sessionData.error||'The secure application form could not be started.');token=sessionData.token;
+      }
+      const values=Object.fromEntries(new FormData(internshipForm));
+      const response=await fetch('/api/internship-applications',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({...values,token,submissionId}),signal:AbortSignal.timeout(20000)});
+      const result=await response.json();
+      if(!response.ok){
+        if(response.status===403)token='';
+        for(const [name,message] of Object.entries(result.fields||{})){
+          const field=internshipForm.elements.namedItem(name),target=field instanceof RadioNodeList?field[0]:field;
+          if(!target)continue;
+          const container=target.closest('label')||target.closest('fieldset');if(!container)continue;
+          const hint=document.createElement('small');hint.className='field-error';hint.textContent=String(message);container.append(hint);target.setAttribute('aria-invalid','true');
+        }
+        internshipForm.querySelector('[aria-invalid="true"]')?.focus();
+        throw new Error(result.error||'Your application could not be saved. Please try again.');
+      }
+      if(!result.saved)throw new Error('The application could not be confirmed. Please try again.');
+      status.textContent='Application received and stored. Reference '+result.reference+'. The Tivoro team will review it and contact you by email.';
+      track('internship_application_saved',focusField.value);internshipForm.reset();submissionId=crypto.randomUUID();updateCount();
+      focusField.value='product-development';
+      document.querySelectorAll('.career-focus-card').forEach((card,index)=>{card.classList.toggle('is-active',index===0);card.setAttribute('aria-checked',String(index===0));card.tabIndex=index===0?0:-1;});
+      document.querySelector('#focus-preview').textContent=focusCopy['product-development'];
+    }catch(error){status.textContent=(error.name==='TimeoutError'?'The connection took too long. Try sending again; duplicate submissions are protected.':error.message||'The application could not be sent. Please try again.');}
+    finally{busy=false;submit.disabled=false;submit.innerHTML='Send application <span aria-hidden="true">↗</span>';internshipForm.removeAttribute('aria-busy');}
+  });
+}
 if(form){
   const service=new URLSearchParams(location.search).get('service');
   if(serviceNames[service])form.elements.service.value=serviceNames[service];

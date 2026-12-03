@@ -5,4 +5,6 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
 
 .inbox-intro{padding-block:30px}.inbox-intro h1{font-size:56px}.inbox-stats{padding-block:16px}.inbox-intro .inbox-eyebrow{margin-bottom:12px}
+.inbox-top>div>a:nth-child(2){color:var(--rust)}.inbox-top>div>a{white-space:nowrap}.inbox-top>div{align-items:center;flex-wrap:wrap}
+.enquiry-detail dl dd{overflow-wrap:anywhere}.enquiry-detail dl a{color:var(--forest)}
 @media(max-width:700px){.inbox-intro{padding-block:24px}.inbox-intro h1{font-size:44px}.inbox-intro p{font-size:14px;margin-top:14px}}
