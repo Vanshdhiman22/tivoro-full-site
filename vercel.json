@@ -20,6 +20,11 @@
       "source": "/inbox",
       "destination": "https://tivoro-studio-preview.mossy-petal-9415.chatgpt.site/inbox",
       "permanent": false
+    },
+    {
+      "source": "/internships",
+      "destination": "https://launchpad-it-student-intake.mixedbear8.chatgpt.site/",
+      "permanent": false
     }
   ]
 }
