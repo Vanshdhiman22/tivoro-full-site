@@ -31,7 +31,7 @@ export async function signIn(request,env){
  const configuredPassword=env.INBOX_ADMIN_PASSWORD||'';
  if(!email||!password||password.length>200||!configuredPassword||!allowlist.includes(email)||!await equalSecret(password,configuredPassword))throw new RequestError(401,'Email or password is incorrect.');
  const expires=Date.now()+sessionLifetime,payload=b64url(encoder.encode(JSON.stringify({email,expires})));
- const signature=b64url(await crypto.subtle.sign('HMAC',await signingKey(env),encoder.encode(payload)));
+ const signature=b64url(new Uint8Array(await crypto.subtle.sign('HMAC',await signingKey(env),encoder.encode(payload))));
  return json({signedIn:true,email},200,{'Set-Cookie':cookie(payload+'.'+signature,sessionLifetime/1000,new URL(request.url).protocol==='https:')});
 }
 export async function getInboxUser(request,env){
