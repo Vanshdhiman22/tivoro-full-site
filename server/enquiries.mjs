@@ -19,7 +19,7 @@ export async function respond(action){
 const neonClients=new Map();
 export function database(env){
  const connectionString=env.TIVORO_DATABASE_URL||env.DATABASE_URL||env.POSTGRES_URL;
- if(!connectionString){if(env.DB)return env.DB;throw new RequestError(503,'The form service is temporarily unavailable. Please email Tivoro directly.');}
+ if(!connectionString)throw new RequestError(503,'The form service is temporarily unavailable. Please email Tivoro directly.');
  let sql=neonClients.get(connectionString);
  if(!sql){sql=neon(connectionString,{fullResults:true});neonClients.set(connectionString,sql);}
  return {prepare(statement){
@@ -38,7 +38,8 @@ export function database(env){
 function secret(env){if(!env.ENQUIRY_TOKEN_SECRET)throw new RequestError(503,'The secure form is temporarily unavailable. Please email Tivoro directly.');return env.ENQUIRY_TOKEN_SECRET;}
 function cookieName(request){return new URL(request.url).protocol==='https:'?'__Host-tivoro-form':'tivoro-local-form';}
 export function sameOrigin(request,env,required=true){
- const expected=(env.PUBLIC_SITE_ORIGIN||new URL(request.url).origin).split(',').map(value=>value.trim()).filter(Boolean);
+ const expected=[...(env.PUBLIC_SITE_ORIGIN||'').split(',').map(value=>value.trim()).filter(Boolean),env.VERCEL_URL&&`https://${env.VERCEL_URL}`,env.VERCEL_PROJECT_PRODUCTION_URL&&`https://${env.VERCEL_PROJECT_PRODUCTION_URL}`].filter(Boolean);
+ if(!expected.length)expected.push(new URL(request.url).origin);
  const origin=request.headers.get('origin');
  if(request.headers.get('sec-fetch-site')==='cross-site'||(required&&!origin)||(origin&&!expected.includes(origin)))throw new RequestError(403,'Please send the form from the Tivoro website.');
 }
@@ -90,7 +91,7 @@ export function validateEnquiry(data){
 function reference(id){return 'TIV-'+id.slice(0,8).toUpperCase();}
 export async function rateLimit(request,env,nonce){
  const db=database(env),window=Math.floor(Date.now()/900000);
- const source=request.headers.get('cf-connecting-ip')||'session:'+nonce;
+ const source=request.headers.get('x-vercel-forwarded-for')||request.headers.get('x-forwarded-for')?.split(',')[0].trim()||'session:'+nonce;
  const identifier=await digest('rate|'+source+'|'+window,env);
  const row=await db.prepare('INSERT INTO enquiry_limits (key, attempts, expires_at) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET attempts = attempts + 1 RETURNING attempts').bind(identifier,Date.now()+1800000).first();
  if(row.attempts>5)throw new RequestError(429,'Too many forms were sent recently. Please wait a little and try again.',{}, {'Retry-After':'900'});

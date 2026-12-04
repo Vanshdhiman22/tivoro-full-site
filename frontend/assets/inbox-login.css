@@ -1,0 +1,8 @@
+.inbox-login>p{color:var(--muted);margin:16px 0 22px}
+.inbox-login form{display:grid;gap:18px;max-width:420px;margin:30px 0}
+.inbox-login label{display:grid;gap:7px;font-size:13px;color:var(--muted)}
+.inbox-login input{min-height:46px;padding:10px 12px;border:1px solid var(--line);background:#fffefa;color:var(--ink);font:inherit}
+.inbox-login input:focus{outline:2px solid var(--rust);outline-offset:2px}
+.inbox-login button{justify-content:center;cursor:pointer}
+.inbox-login-error{padding:12px 14px;background:#f7e9e4;color:var(--rust);font-size:13px}
+.inbox-login .delivery-note{margin-top:8px}
