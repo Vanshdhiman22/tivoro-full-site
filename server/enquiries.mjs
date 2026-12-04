@@ -14,6 +14,7 @@ export async function respond(action){
   if(error instanceof RequestError)return json({error:error.message,fields:error.fields},error.status,error.headers);
   const details=error&&typeof error==='object'?{
    name:typeof error.name==='string'?error.name:'Error',
+   message:typeof error.message==='string'?error.message.replace(/postgres(?:ql)?:\/\/[^\s'\"]+/gi,'postgres://[redacted]').slice(0,240):undefined,
    code:typeof error.code==='string'?error.code:undefined,
    severity:typeof error.severity==='string'?error.severity:undefined,
    schema:typeof error.schema==='string'?error.schema:undefined,
