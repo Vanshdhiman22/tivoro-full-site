@@ -12,7 +12,15 @@ export function json(data,status=200,extra={}){
 export async function respond(action){
  try{return await action();}catch(error){
   if(error instanceof RequestError)return json({error:error.message,fields:error.fields},error.status,error.headers);
-  console.error('Enquiry operation failed.');
+  const details=error&&typeof error==='object'?{
+   name:typeof error.name==='string'?error.name:'Error',
+   code:typeof error.code==='string'?error.code:undefined,
+   severity:typeof error.severity==='string'?error.severity:undefined,
+   schema:typeof error.schema==='string'?error.schema:undefined,
+   table:typeof error.table==='string'?error.table:undefined,
+   constraint:typeof error.constraint==='string'?error.constraint:undefined
+  }:{};
+  console.error('Enquiry operation failed.',details);
   return json({error:'We could not complete that request. Please try again.'},503);
  }
 }
