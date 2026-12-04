@@ -23,7 +23,8 @@ export function database(env){
  let sql=neonClients.get(connectionString);
  if(!sql){sql=neon(connectionString,{fullResults:true});neonClients.set(connectionString,sql);}
  return {prepare(statement){
-  let index=0;const query=statement.replace(/\?/g,()=>`$${++index}`);
+  const namespaced=statement.replace(/\b(FROM|INTO|UPDATE|JOIN)\s+(enquiries|enquiry_limits|internship_applications|tivoro_migrations)\b/gi,(_,clause,table)=>`${clause} "Tivoro".${table}`);
+  let index=0;const query=namespaced.replace(/\?/g,()=>`$${++index}`);
   return {bind(...values){
    const execute=()=>sql.query(query,values);
    return {

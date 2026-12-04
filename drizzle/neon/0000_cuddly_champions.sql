@@ -1,4 +1,6 @@
-CREATE TABLE "enquiries" (
+CREATE SCHEMA IF NOT EXISTS "Tivoro";
+--> statement-breakpoint
+CREATE TABLE "Tivoro"."enquiries" (
 	"id" text PRIMARY KEY NOT NULL,
 	"submission_id" text NOT NULL,
 	"name" text NOT NULL,
@@ -15,13 +17,13 @@ CREATE TABLE "enquiries" (
 	"notification_error" text
 );
 --> statement-breakpoint
-CREATE TABLE "enquiry_limits" (
+CREATE TABLE "Tivoro"."enquiry_limits" (
 	"key" text PRIMARY KEY NOT NULL,
 	"attempts" integer NOT NULL,
 	"expires_at" bigint NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "internship_applications" (
+CREATE TABLE "Tivoro"."internship_applications" (
 	"id" text PRIMARY KEY NOT NULL,
 	"submission_id" text NOT NULL,
 	"name" text NOT NULL,
@@ -43,16 +45,16 @@ CREATE TABLE "internship_applications" (
 	"resume_data" "bytea"
 );
 --> statement-breakpoint
-CREATE TABLE "tivoro_migrations" (
+CREATE TABLE "Tivoro"."tivoro_migrations" (
 	"key" text PRIMARY KEY NOT NULL,
 	"completed_at" text NOT NULL,
 	"details" text DEFAULT '{}' NOT NULL
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX "enquiries_submission_unique" ON "enquiries" USING btree ("submission_id");--> statement-breakpoint
-CREATE INDEX "enquiries_created_index" ON "enquiries" USING btree ("created_at");--> statement-breakpoint
-CREATE INDEX "enquiries_status_index" ON "enquiries" USING btree ("status");--> statement-breakpoint
-CREATE INDEX "enquiry_limits_expiry_index" ON "enquiry_limits" USING btree ("expires_at");--> statement-breakpoint
-CREATE UNIQUE INDEX "internship_submission_unique" ON "internship_applications" USING btree ("submission_id");--> statement-breakpoint
-CREATE INDEX "internship_created_index" ON "internship_applications" USING btree ("created_at");--> statement-breakpoint
-CREATE INDEX "internship_status_index" ON "internship_applications" USING btree ("status");
+CREATE UNIQUE INDEX "enquiries_submission_unique" ON "Tivoro"."enquiries" USING btree ("submission_id");--> statement-breakpoint
+CREATE INDEX "enquiries_created_index" ON "Tivoro"."enquiries" USING btree ("created_at");--> statement-breakpoint
+CREATE INDEX "enquiries_status_index" ON "Tivoro"."enquiries" USING btree ("status");--> statement-breakpoint
+CREATE INDEX "enquiry_limits_expiry_index" ON "Tivoro"."enquiry_limits" USING btree ("expires_at");--> statement-breakpoint
+CREATE UNIQUE INDEX "internship_submission_unique" ON "Tivoro"."internship_applications" USING btree ("submission_id");--> statement-breakpoint
+CREATE INDEX "internship_created_index" ON "Tivoro"."internship_applications" USING btree ("created_at");--> statement-breakpoint
+CREATE INDEX "internship_status_index" ON "Tivoro"."internship_applications" USING btree ("status");

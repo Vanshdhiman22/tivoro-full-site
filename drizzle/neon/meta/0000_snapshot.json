@@ -1,12 +1,12 @@
 {
-  "id": "33d1a318-e5a4-4289-9e61-b5c058a52b80",
+  "id": "067cf76a-4d8e-4c2c-86b3-3bbe320b87af",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.enquiries": {
+    "Tivoro.enquiries": {
       "name": "enquiries",
-      "schema": "",
+      "schema": "Tivoro",
       "columns": {
         "id": {
           "name": "id",
@@ -147,9 +147,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.enquiry_limits": {
+    "Tivoro.enquiry_limits": {
       "name": "enquiry_limits",
-      "schema": "",
+      "schema": "Tivoro",
       "columns": {
         "key": {
           "name": "key",
@@ -194,9 +194,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.internship_applications": {
+    "Tivoro.internship_applications": {
       "name": "internship_applications",
-      "schema": "",
+      "schema": "Tivoro",
       "columns": {
         "id": {
           "name": "id",
@@ -367,9 +367,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.tivoro_migrations": {
+    "Tivoro.tivoro_migrations": {
       "name": "tivoro_migrations",
-      "schema": "",
+      "schema": "Tivoro",
       "columns": {
         "key": {
           "name": "key",

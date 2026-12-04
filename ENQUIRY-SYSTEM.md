@@ -37,7 +37,7 @@ Use Node 22.13+ and the supplied Sites installation/build workflow. `npm run dev
 
 ## Neon setup and existing data
 
-1. Run `drizzle/neon/0000_aromatic_shape.sql` in the Neon SQL editor against the intended database.
+1. Run `drizzle/neon/0000_cuddly_champions.sql` in the Neon SQL editor against the intended database. It creates the capitalized `Tivoro` schema and its tables, which will appear alongside `public` in the Neon database tree.
 2. Set the server-only `TIVORO_DATABASE_URL` runtime secret for the Tivoro Sites/Worker app. Never expose it through a `VITE_` variable or commit it. Keep the existing `DB` binding temporarily so the private inbox can read legacy data.
 3. Set `PUBLIC_SITE_ORIGIN` to the comma-separated exact form origins, including `https://www.tivoro.in`, `https://tivoro.in`, and the current Sites preview origin.
 4. Redeploy. New forms use Neon when the secret is configured; D1 remains available as a fallback until then.
