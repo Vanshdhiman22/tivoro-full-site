@@ -52,7 +52,7 @@ export function validateApplication(data){
  if(data.consent!=='on')fields.consent='Please agree to the application data use notice.';
  if(Object.keys(fields).length)throw new RequestError(422,'Please check the highlighted fields.',fields);
  if(!uuid.test(application.submission_id))throw new RequestError(400,'Please reload the form and try again.');
- if(clean(data.website))throw new RequestError(400,'We could not accept this form. Please try again.');
+ if(clean(data.website)||clean(data.fax_number))throw new RequestError(400,'We could not accept this form. Please try again.');
  return application;
 }
 function reference(id){return 'TVI-'+id.slice(0,8).toUpperCase();}

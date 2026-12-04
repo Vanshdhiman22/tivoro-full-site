@@ -57,7 +57,8 @@ if(internshipForm){
       const values=new FormData(internshipForm);
       values.set('token',token);values.set('submissionId',submissionId);
       const response=await fetch('/api/internship-applications',{method:'POST',credentials:'same-origin',body:values,signal:AbortSignal.timeout(20000)});
-      const result=await response.json();
+      let result;
+      try{result=await response.json();}catch{throw new Error('The application service returned an unreadable response (HTTP '+response.status+'). Please try again or email tivorosupport@gmail.com.');}
       if(!response.ok){
         if(response.status===403)token='';
         for(const [name,message] of Object.entries(result.fields||{})){
