@@ -101,7 +101,7 @@ export async function rateLimit(request,env,nonce){
  const db=database(env),window=Math.floor(Date.now()/900000);
  const source=request.headers.get('x-vercel-forwarded-for')||request.headers.get('x-forwarded-for')?.split(',')[0].trim()||'session:'+nonce;
  const identifier=await digest('rate|'+source+'|'+window,env);
- const row=await db.prepare('INSERT INTO enquiry_limits (key, attempts, expires_at) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET attempts = attempts + 1 RETURNING attempts').bind(identifier,Date.now()+1800000).first();
+ const row=await db.prepare('INSERT INTO enquiry_limits AS limits (key, attempts, expires_at) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET attempts = limits.attempts + 1 RETURNING limits.attempts AS attempts').bind(identifier,Date.now()+1800000).first();
  if(row.attempts>5)throw new RequestError(429,'Too many forms were sent recently. Please wait a little and try again.',{}, {'Retry-After':'900'});
  await db.prepare('DELETE FROM enquiry_limits WHERE key IN (SELECT key FROM enquiry_limits WHERE expires_at < ? LIMIT 100)').bind(Date.now()).run();
 }
