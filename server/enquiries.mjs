@@ -34,13 +34,13 @@ export function database(env){
  return {prepare(statement){
   const namespaced=statement.replace(/\b(FROM|INTO|UPDATE|JOIN)\s+(enquiries|enquiry_limits|internship_applications|tivoro_migrations)\b/gi,(_,clause,table)=>`${clause} "Tivoro".${table}`);
   let index=0;const query=namespaced.replace(/\?/g,()=>`$${++index}`);
-  return {bind(...values){
-   const execute=()=>sql.query(query,values);
-   return {
-    async first(column){const result=await execute(),row=result.rows[0]??null;return column&&row?row[column]??null:row;},
-    async all(){const result=await execute();return {results:result.rows};},
-    async run(){const result=await execute();return {meta:{changes:result.rowCount??result.rows.length}};}
-   };
+  const methods=values=>({
+   async first(column){const result=await sql.query(query,values),row=result.rows[0]??null;return column&&row?row[column]??null:row;},
+   async all(){const result=await sql.query(query,values);return {results:result.rows};},
+   async run(){const result=await sql.query(query,values);return {meta:{changes:result.rowCount??result.rows.length}};}
+  });
+  return {...methods([]),bind(...values){
+   return methods(values);
   }};
  }};
 }
