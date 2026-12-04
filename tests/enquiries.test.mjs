@@ -11,7 +11,7 @@ function fixture(t){
  for(const file of readdirSync(new URL('../drizzle/',import.meta.url)).filter(n=>n.endsWith('.sql')))sql.exec(readFileSync(new URL('../drizzle/'+file,import.meta.url),'utf8'));
  t.after(()=>sql.close());
  const DB={prepare(query){let args=[];const statement=sql.prepare(query);return {bind(...values){args=values;return this;},async first(){return statement.get(...args)||null;},async all(){return {results:statement.all(...args)};},async run(){const result=statement.run(...args);return {meta:{changes:Number(result.changes)}};}};}};
- return {sql,env:{DB,ADMIN_EMAILS:'owner@example.com',PUBLIC_SITE_ORIGIN:origin,ENQUIRY_TOKEN_SECRET:'unit-test-only-long-secret-value-1234567890',ENQUIRY_EMAIL_TO:'tivorosupport@gmail.com'}};
+ return {sql,env:{DB,ADMIN_EMAILS:'owner@example.com',TIVORO_ALLOWED_ORIGINS:origin,ENQUIRY_TOKEN_SECRET:'unit-test-only-long-secret-value-1234567890',ENQUIRY_EMAIL_TO:'tivorosupport@gmail.com'}};
 }
 async function session(env){const response=await formSession(new Request(origin+'/api/enquiries/session'),env);return {token:(await response.json()).token,cookie:response.headers.get('set-cookie').split(';')[0],headers:response.headers};}
 function payload(extra={}){return {name:'Frontend Verification',business:'Example Organisation',email:'verification@example.com',service:'Website design & development',message:'Synthetic project enquiry for application verification only.',website:'',submissionId:crypto.randomUUID(),...extra};}

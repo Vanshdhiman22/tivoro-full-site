@@ -38,7 +38,7 @@ export function database(env){
 function secret(env){if(!env.ENQUIRY_TOKEN_SECRET)throw new RequestError(503,'The secure form is temporarily unavailable. Please email Tivoro directly.');return env.ENQUIRY_TOKEN_SECRET;}
 function cookieName(request){return new URL(request.url).protocol==='https:'?'__Host-tivoro-form':'tivoro-local-form';}
 export function sameOrigin(request,env,required=true){
- const expected=[...(env.PUBLIC_SITE_ORIGIN||'').split(',').map(value=>value.trim()).filter(Boolean),env.VERCEL_URL&&`https://${env.VERCEL_URL}`,env.VERCEL_PROJECT_PRODUCTION_URL&&`https://${env.VERCEL_PROJECT_PRODUCTION_URL}`].filter(Boolean);
+ const expected=[...(env.TIVORO_ALLOWED_ORIGINS||'').split(',').map(value=>value.trim()).filter(Boolean),env.VERCEL_URL&&`https://${env.VERCEL_URL}`,env.VERCEL_PROJECT_PRODUCTION_URL&&`https://${env.VERCEL_PROJECT_PRODUCTION_URL}`].filter(Boolean);
  if(!expected.length)expected.push(new URL(request.url).origin);
  const origin=request.headers.get('origin');
  if(request.headers.get('sec-fetch-site')==='cross-site'||(required&&!origin)||(origin&&!expected.includes(origin)))throw new RequestError(403,'Please send the form from the Tivoro website.');

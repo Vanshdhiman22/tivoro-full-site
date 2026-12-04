@@ -29,7 +29,7 @@ In Vercel Project Settings → Environment Variables, add these for Production (
 - `ADMIN_EMAILS`: comma-separated email addresses allowed into the private inbox.
 - `INBOX_ADMIN_PASSWORD`: a long, unique password for those inbox users.
 - `ENQUIRY_TOKEN_SECRET`: a random signing secret, at least 32 characters.
-- `PUBLIC_SITE_ORIGIN`: `https://www.tivoro.in,https://tivoro.in` (add Vercel preview origins if testing the forms there).
+- `TIVORO_ALLOWED_ORIGINS`: `https://www.tivoro.in,https://tivoro.in` (add Vercel preview origins if testing the forms there). This is a non-sensitive Config value, not a Secret.
 - `ENQUIRY_EMAIL_TO`: `tivorosupport@gmail.com`.
 
 Save the variables and redeploy; Vercel applies environment variable changes to new deployments. Do not use `NEXT_PUBLIC_` on any of these secrets.
@@ -38,7 +38,7 @@ Save the variables and redeploy; Vercel applies environment variable changes to 
 
 ## Development and checks
 
-Use Node 22.13+ with `npm install`, then `npm run dev`. For local use, set the secrets in an ignored `.env.local`; include `http://localhost:3000` in `PUBLIC_SITE_ORIGIN`.
+Use Node 22.13+ with `npm install`, then `npm run dev`. For local use, set values in an ignored `.env.local`; include `http://localhost:3000` in `TIVORO_ALLOWED_ORIGINS`.
 
 - `node --test tests/enquiries.test.mjs` runs SQLite-backed API/security tests.
 - `node node_modules/typescript/bin/tsc --noEmit` checks types.
