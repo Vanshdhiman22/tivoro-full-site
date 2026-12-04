@@ -5,7 +5,7 @@ type Result={items:Enquiry[];hasMore:boolean;page:number;counts:Record<string,nu
 const labels:Record<string,string>={new:'New',contacted:'Contacted',archived:'Archived'};
 export default function Inbox({displayName}:{displayName:string}){
  const [data,setData]=useState<Result|null>(null),[filter,setFilter]=useState('all'),[query,setQuery]=useState(''),[draft,setDraft]=useState(''),[page,setPage]=useState(0);
- const [selected,setSelected]=useState<string|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[saving,setSaving]=useState(false),[notice,setNotice]=useState('');
+ const [selected,setSelected]=useState<string|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[saving,setSaving]=useState(false),[migrating,setMigrating]=useState(false),[notice,setNotice]=useState('');
  const controller=useRef<AbortController|null>(null);
  const load=useCallback(async()=>{
   controller.current?.abort();const current=new AbortController();controller.current=current;
@@ -29,10 +29,23 @@ export default function Inbox({displayName}:{displayName:string}){
   }catch(cause){setNotice(cause instanceof Error?cause.message:'The status could not be saved.');}
   finally{setSaving(false);}
  }
+ async function migrateData(){
+  if(migrating||!window.confirm('Copy existing project enquiries, internship applications, and active rate limits into Neon? Existing Neon records will not be overwritten, and the old database will not be deleted.'))return;
+  setMigrating(true);setNotice('Copying existing Tivoro records into Neon…');
+  try{
+   const response=await fetch('/api/inbox/migrate-neon',{method:'POST',credentials:'same-origin'});
+   const result=await response.json() as {error?:string;migrated?:boolean;enquiriesInserted?:number;applicationsInserted?:number};
+   if(!response.ok||!result.migrated)throw new Error(result.error||'The database copy could not be completed.');
+   setNotice(`Copied ${result.enquiriesInserted||0} enquiries and ${result.applicationsInserted||0} internship applications into Neon. The source records remain unchanged.`);
+   await load();
+  }catch(cause){setNotice(cause instanceof Error?cause.message:'The database copy could not be completed.');}
+  finally{setMigrating(false);}
+ }
  const total=data?Object.values(data.counts).reduce((sum,n)=>sum+n,0):null;
  return <main className="inbox-app">
   <header className="inbox-top"><a href="/" aria-label="Tivoro home"><img src="/assets/tivoro-wordmark-vector.svg" width="140" height="35" alt="Tivoro"/></a><div><span>Private enquiry inbox</span><a href="/inbox/internships">Internship applications</a><a href="/signout-with-chatgpt?return_to=%2Finbox" target="_top">Sign out ↗</a></div></header>
   <section className="inbox-intro"><div><span className="inbox-eyebrow">THE NEXT CONVERSATION</span><h1>Project <em>enquiries.</em></h1></div><p>Welcome, {displayName}. Review project enquiries and keep track of the next step.</p></section>
+  <aside className="inbox-notification inbox-migration-notice"><div><strong>Neon database migration</strong> Copy existing Tivoro records to Neon once the new database schema and connection are configured. The old records are not deleted.</div><button disabled={migrating} onClick={()=>void migrateData()}>{migrating?'Copying…':'Copy existing data to Neon'}</button></aside>
   <section className="inbox-stats" aria-label="Enquiry totals"><div><strong>{total??'—'}</strong><span>All enquiries</span></div><div><strong>{data?.counts.new??(data?0:'—')}</strong><span>New conversations</span></div><div><strong>{data?.counts.contacted??(data?0:'—')}</strong><span>Contacted</span></div></section>
   {data&&!data.emailAlertsConfigured&&<aside className="inbox-notification"><strong>Email alerts are not active yet.</strong> Enquiries are safely stored here. An email provider is needed to send automatic alerts to tivorosupport@gmail.com.</aside>}
   <div className="inbox-controls"><nav aria-label="Filter enquiries">{['all','new','contacted','archived'].map(value=><button key={value} aria-pressed={filter===value} onClick={()=>{setFilter(value);setPage(0);setSelected(null);}}>{value==='all'?'All enquiries':labels[value]}</button>)}</nav><form role="search" onSubmit={event=>{event.preventDefault();setQuery(draft);setPage(0);setSelected(null);}}><label className="inbox-sr" htmlFor="enquiry-search">Search name, organisation or email</label><input id="enquiry-search" value={draft} onChange={event=>setDraft(event.target.value)} placeholder="Name, organisation or email" maxLength={100}/><button type="submit">Search</button></form></div>

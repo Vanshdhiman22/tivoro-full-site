@@ -8,6 +8,10 @@
     {
       "source": "/home",
       "destination": "/index"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "https://tivoro-studio-preview.mossy-petal-9415.chatgpt.site/api/:path*"
     }
   ],
   "redirects": [

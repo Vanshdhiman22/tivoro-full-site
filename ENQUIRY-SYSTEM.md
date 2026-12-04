@@ -1,6 +1,6 @@
 # Tivoro enquiries
 
-The marketing pages remain authored in `frontend/`. A Vinext Worker serves those pages and the enquiry API; D1 stores submissions. `dist/` and `public/` are generated build output.
+The marketing pages remain authored in `frontend/`. A Vinext Worker serves those pages and the enquiry API; Neon Postgres stores submissions. `dist/` and `public/` are generated build output.
 
 - Public form: `/contact`
 - Private inbox: `/inbox` (ChatGPT sign-in, existing Site owner only)
@@ -12,11 +12,12 @@ The marketing pages remain authored in `frontend/`. A Vinext Worker serves those
 ## Internship applications
 
 - Public application page: `/career`
-- Application storage: D1 table `internship_applications`
+- Storage: Neon Postgres tables `enquiries`, `enquiry_limits` and `internship_applications`
+- Optional resume: PDF stored in `resume_data` (`bytea`), maximum 1 MB; downloads require owner authorization
 - Owner review: `/inbox/internships` (same owner authorization as the project inbox)
 - Application submission: `POST /api/internship-applications`
 
-The career form uses the existing signed form session and D1 rate-limit table. Server validation, same-origin checks, a honeypot, request size limits and duplicate-submit protection run before an application is stored. Applications include a recorded consent timestamp and can be marked new, reviewed or archived in the private inbox. No file uploads are accepted; applicants can optionally provide an HTTPS portfolio or GitHub URL.
+The career form uses the existing signed form session and database rate-limit table. Server validation, same-origin checks, a honeypot, request size limits and duplicate-submit protection run before an application is stored. Applications include a recorded consent timestamp and can be marked new, reviewed or archived in the private inbox. Applicants may optionally attach a PDF resume (up to 1 MB) or provide an HTTPS portfolio link.
 
 Submissions are validated on the server and saved before any optional notification. A confirmed submission displays a reference. Signed, cookie-bound form sessions, same-origin checks, a honeypot, request size limits and rate limits protect the form. Duplicate retries reuse the same reference. Private routes authorize each request and disable caching. Archiving changes status; it does not delete a record.
 
@@ -34,4 +35,12 @@ Use Node 22.13+ and the supplied Sites installation/build workflow. `npm run dev
 - `node node_modules/typescript/bin/tsc --noEmit` checks types.
 - `npm run build` builds frontend assets and the Worker.
 
-`drizzle/0000_known_millenium_guard.sql` creates the enquiry tables and indexes. `drizzle/0001_internship_applications.sql` and `drizzle/0002_internship_consent.sql` add internship application storage. Apply new migrations through the Sites deployment workflow before publishing the career form; do not create tables from request handlers or replay an already-applied migration. Local database state and environment files are ignored. Production data is not bundled into the source or deployment archive.
+## Neon setup and existing data
+
+1. Run `drizzle/neon/0000_aromatic_shape.sql` in the Neon SQL editor against the intended database.
+2. Set the server-only `TIVORO_DATABASE_URL` runtime secret for the Tivoro Sites/Worker app. Never expose it through a `VITE_` variable or commit it. Keep the existing `DB` binding temporarily so the private inbox can read legacy data.
+3. Set `PUBLIC_SITE_ORIGIN` to the comma-separated exact form origins, including `https://www.tivoro.in`, `https://tivoro.in`, and the current Sites preview origin.
+4. Redeploy. New forms use Neon when the secret is configured; D1 remains available as a fallback until then.
+5. Sign in as the configured owner, open `/inbox`, and select **Copy existing data to Neon**. This copies existing enquiries, internship applications, and active rate-limit rows without deleting source rows or overwriting matching submission IDs. Earlier D1 applications have no resume bytes to copy. Confirm the inserted counts and review both inboxes before removing the D1 binding.
+
+The one-time migration endpoint requires both Neon and the old D1 binding, is owner-only, and can be retried. New resume PDFs are size-limited, signature-checked and stored directly in Neon `bytea`, not object storage. Resume downloads require the same owner authorization as the application inbox. Keep production data and connection secrets out of source control.

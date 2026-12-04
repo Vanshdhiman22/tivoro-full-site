@@ -14,6 +14,8 @@ if(internshipForm){
   const submit=internshipForm.querySelector('button[type="submit"]');
   const focusField=internshipForm.elements.namedItem('focus');
   const note=internshipForm.elements.namedItem('note');
+  const resume=internshipForm.elements.namedItem('resume');
+  const resumeHelp=document.querySelector('#resume-help');
   const noteCount=document.querySelector('#note-count');
   const focusCopy={
     'product-development':'Build a clear, responsive product flow from first sketch to tested feature.',
@@ -21,6 +23,11 @@ if(internshipForm){
     'ai-tools':'Explore a useful AI workflow, prototype it safely and test where it helps real users.'
   };
   let token='',submissionId=crypto.randomUUID(),busy=false;
+  resume.addEventListener('change',()=>{
+    const file=resume.files?.[0];
+    resume.setCustomValidity(file&&file.size>1000000?'Choose a PDF no larger than 1 MB.':'');
+    resumeHelp.textContent=file?(file.size>1000000?'This file is larger than 1 MB. Choose a smaller PDF.':file.name+' · '+(file.size/1024).toFixed(0)+' KB'):'Attach a PDF resume. It will be stored with your application and visible only to the Tivoro team.';
+  });
   const updateCount=()=>{noteCount.textContent=note.value.length.toLocaleString('en-IN')+' / 2,000';};
   document.querySelectorAll('.career-focus-card').forEach(card=>card.addEventListener('click',()=>{
     document.querySelectorAll('.career-focus-card').forEach(item=>{item.classList.toggle('is-active',item===card);item.setAttribute('aria-checked',String(item===card));item.tabIndex=item===card?0:-1;});
@@ -47,8 +54,9 @@ if(internshipForm){
         const session=await fetch('/api/enquiries/session',{credentials:'same-origin',cache:'no-store'});
         const sessionData=await session.json();if(!session.ok)throw new Error(sessionData.error||'The secure application form could not be started.');token=sessionData.token;
       }
-      const values=Object.fromEntries(new FormData(internshipForm));
-      const response=await fetch('/api/internship-applications',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({...values,token,submissionId}),signal:AbortSignal.timeout(20000)});
+      const values=new FormData(internshipForm);
+      values.set('token',token);values.set('submissionId',submissionId);
+      const response=await fetch('/api/internship-applications',{method:'POST',credentials:'same-origin',body:values,signal:AbortSignal.timeout(20000)});
       const result=await response.json();
       if(!response.ok){
         if(response.status===403)token='';
@@ -64,6 +72,7 @@ if(internshipForm){
       if(!result.saved)throw new Error('The application could not be confirmed. Please try again.');
       status.textContent='Application received and stored. Reference '+result.reference+'. The Tivoro team will review it and contact you by email.';
       track('internship_application_saved',focusField.value);internshipForm.reset();submissionId=crypto.randomUUID();updateCount();
+      resumeHelp.textContent='Attach a PDF resume. It will be stored with your application and visible only to the Tivoro team.';resume.setCustomValidity('');
       focusField.value='product-development';
       document.querySelectorAll('.career-focus-card').forEach((card,index)=>{card.classList.toggle('is-active',index===0);card.setAttribute('aria-checked',String(index===0));card.tabIndex=index===0?0:-1;});
       document.querySelector('#focus-preview').textContent=focusCopy['product-development'];

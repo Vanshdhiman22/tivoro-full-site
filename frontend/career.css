@@ -76,6 +76,9 @@ body[data-page="career"] .site-header{background:var(--paper)}
 .career-form-grid textarea{min-height:124px;resize:vertical}
 .career-form-grid input:focus,.career-form-grid textarea:focus{outline:2px solid #aa5b40;outline-offset:2px;border-color:#aa5b40}
 .career-form-grid input::placeholder,.career-form-grid textarea::placeholder{color:#7a857c}
+.career-resume-field input[type="file"]{min-height:54px;padding:8px;background:#fffefa}
+.career-resume-field input[type="file"]::file-selector-button{min-height:36px;margin-right:12px;padding:7px 12px;border:1px solid #aebbb0;background:#e3ebe5;color:#263d32;font:600 13px var(--sans);cursor:pointer}
+.career-file-help{color:#718076;font-size:12px;font-weight:400;line-height:1.5}
 .career-form-wide{grid-column:1/-1}
 .career-optional{font-weight:400;color:#778178}
 .career-mode-field{min-width:0;border:0;padding:0;margin:0}

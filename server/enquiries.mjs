@@ -1,3 +1,4 @@
+import {neon} from '@neondatabase/serverless';
 const encoder=new TextEncoder();
 export const services=['Website design & development','Product design & development','Tools & analytics','Not sure yet — let’s discuss'];
 const statuses=['new','contacted','archived'];
@@ -15,13 +16,30 @@ export async function respond(action){
   return json({error:'We could not complete that request. Please try again.'},503);
  }
 }
-export function database(env){if(!env.DB)throw new RequestError(503,'The form service is temporarily unavailable. Please email Tivoro directly.');return env.DB;}
+const neonClients=new Map();
+export function database(env){
+ const connectionString=env.TIVORO_DATABASE_URL||env.DATABASE_URL||env.POSTGRES_URL;
+ if(!connectionString){if(env.DB)return env.DB;throw new RequestError(503,'The form service is temporarily unavailable. Please email Tivoro directly.');}
+ let sql=neonClients.get(connectionString);
+ if(!sql){sql=neon(connectionString,{fullResults:true});neonClients.set(connectionString,sql);}
+ return {prepare(statement){
+  let index=0;const query=statement.replace(/\?/g,()=>`$${++index}`);
+  return {bind(...values){
+   const execute=()=>sql.query(query,values);
+   return {
+    async first(column){const result=await execute(),row=result.rows[0]??null;return column&&row?row[column]??null:row;},
+    async all(){const result=await execute();return {results:result.rows};},
+    async run(){const result=await execute();return {meta:{changes:result.rowCount??result.rows.length}};}
+   };
+  }};
+ }};
+}
 function secret(env){if(!env.ENQUIRY_TOKEN_SECRET)throw new RequestError(503,'The secure form is temporarily unavailable. Please email Tivoro directly.');return env.ENQUIRY_TOKEN_SECRET;}
 function cookieName(request){return new URL(request.url).protocol==='https:'?'__Host-tivoro-form':'tivoro-local-form';}
 export function sameOrigin(request,env,required=true){
- const expected=env.PUBLIC_SITE_ORIGIN||new URL(request.url).origin;
+ const expected=(env.PUBLIC_SITE_ORIGIN||new URL(request.url).origin).split(',').map(value=>value.trim()).filter(Boolean);
  const origin=request.headers.get('origin');
- if(request.headers.get('sec-fetch-site')==='cross-site'||(required&&!origin)||(origin&&origin!==expected))throw new RequestError(403,'Please send the form from the Tivoro website.');
+ if(request.headers.get('sec-fetch-site')==='cross-site'||(required&&!origin)||(origin&&!expected.includes(origin)))throw new RequestError(403,'Please send the form from the Tivoro website.');
 }
 function base64(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');}
 function unbase64(value){const normalized=value.replaceAll('-','+').replaceAll('_','/');return Uint8Array.from(atob(normalized),c=>c.charCodeAt(0));}
